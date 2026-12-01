@@ -76,22 +76,22 @@ moneyManager.sendMoneyCallback = (data) => {
 /* Работа с избранным */
 const favoritesWidget = new FavoritesWidget();
 
-const getFavorites = () => {
-  ApiConnector.getFavorites((response) => {
-    if (response.success) {
-      favoritesWidget.clearTable();
-      favoritesWidget.fillTable(response.data);
-      moneyManager.updateUsersList(response.data);
-    }
-  });
+const getFavorites = (data) => {
+  favoritesWidget.clearTable();
+  favoritesWidget.fillTable(data);
+  moneyManager.updateUsersList(data);
 };
 
-getFavorites();
+ApiConnector.getFavorites((response) => {
+  if (response.success) {
+    getFavorites(response.data);
+  }
+});
 
 favoritesWidget.addUserCallback = (data) => {
   ApiConnector.addUserToFavorites(data, (response) => {
     if (response.success) {
-      getFavorites();
+      getFavorites(response.data);
       favoritesWidget.setMessage(true, 'Пользователь успешно добавлен в избранное!');
     } else {
       favoritesWidget.setMessage(false, response.error);
@@ -102,7 +102,7 @@ favoritesWidget.addUserCallback = (data) => {
 favoritesWidget.removeUserCallback = (data) => {
   ApiConnector.removeUserFromFavorites(data, (response) => {
     if (response.success) {
-      getFavorites();
+      getFavorites(response.data);
       favoritesWidget.setMessage(true, 'Пользователь успешно удалён из избранного!');
     } else {
       favoritesWidget.setMessage(false, response.error);
